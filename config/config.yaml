@@ -1,0 +1,128 @@
+# Configuration file for Gas Sensor Array Drift Analysis
+# This file contains all configurable parameters for the analysis pipeline
+
+# Data configuration
+data:
+  # Number of features per sensor reading
+  n_features: 128
+  
+  # Batch IDs for different data splits
+  # These preserve temporal order to prevent data leakage
+  train_batches: [1, 2, 3, 4, 5, 6]
+  val_batches: [7, 8]
+  test_batches: [9, 10]
+  
+  # Data paths
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  external_data_dir: "data/external"
+
+# Model configurations
+models:
+  # LSTM model for sensor drift detection
+  lstm:
+    # Network architecture
+    units: 64                    # Number of LSTM units
+    dropout: 0.3                 # Dropout rate for regularization
+    
+    # Training parameters
+    epochs: 40                   # Number of training epochs
+    batch_size: 16               # Batch size for training
+    validation_split: 0.2        # Fraction of training data for validation
+    
+    # Sequence parameters
+    window_size: 5               # Number of past batches to use as input
+    
+    # Optimization
+    optimizer: "adam"            # Optimizer algorithm
+    loss: "mse"                  # Loss function (Mean Squared Error)
+    metrics: ["mae"]             # Evaluation metrics
+  
+  # Deep Neural Network for gas classification
+  dnn:
+    # Network architecture
+    hidden_layers: [256, 128, 64]  # Sizes of hidden layers
+    dropout: [0.4, 0.3, 0.3]        # Dropout rates for each layer
+    
+    # Training parameters
+    epochs: 30                   # Number of training epochs
+    batch_size: 32               # Batch size for training
+    validation_split: 0.2        # Fraction of training data for validation
+    
+    # Optimization
+    optimizer: "adam"            # Optimizer algorithm
+    loss: "categorical_crossentropy"  # Loss function for multi-class classification
+    metrics: ["accuracy"]        # Evaluation metrics
+
+# Exploratory Data Analysis configuration
+eda:
+  # Visualization settings
+  figure_size:
+    default: [6, 4]
+    correlation: [10, 8]
+    pca: [7, 5]
+    drift: [8, 5]
+  
+  # Analysis parameters
+  correlation_features: 15      # Number of features to include in correlation heatmap
+  drift_features: [1, 10, 25, 50]  # Feature IDs to plot for drift analysis
+  concentration_bins: 30        # Number of bins for concentration histogram
+  
+  # Output settings
+  save_plots: true             # Whether to save EDA plots
+  plot_format: "png"           # Format for saved plots
+  plot_dpi: 300               # DPI for saved plots
+
+# Processing configuration
+processing:
+  # Feature scaling
+  scaling_method: "standard"   # "standard" for StandardScaler, "minmax" for MinMaxScaler
+  
+  # Data cleaning
+  remove_duplicates: true       # Whether to remove duplicate records
+  enforce_dtypes: true          # Whether to enforce correct data types
+  
+  # Sequence generation
+  sequence_overlap: true        # Whether to use overlapping sequences for LSTM
+
+# Output configuration
+output:
+  # Base output directory
+  base_dir: "results"
+  
+  # Subdirectories
+  models_dir: "models"
+  plots_dir: "plots"
+  eda_dir: "eda"
+  logs_dir: "logs"
+  
+  # File formats
+  model_format: "h5"           # Format for saved models
+  data_format: "csv"           # Format for saved data
+  plot_format: "png"           # Format for saved plots
+
+# Logging configuration
+logging:
+  level: "INFO"                # Logging level: DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_logs: true             # Whether to save logs to file
+  
+# Random seeds for reproducibility
+random_seed: 42
+
+# GPU configuration
+gpu:
+  # GPU settings for TensorFlow
+  allow_growth: true           # Allow GPU memory growth
+  memory_limit: null           # GPU memory limit in MB (null for no limit)
+  
+# Performance settings
+performance:
+  # Number of CPU cores to use
+  n_jobs: -1                   # -1 for all available cores
+  
+  # Memory optimization
+  chunk_size: 10000            # Chunk size for processing large datasets
+  
+  # Parallel processing
+  parallel_processing: true    # Enable parallel processing where possible
